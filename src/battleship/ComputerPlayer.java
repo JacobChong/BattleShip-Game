@@ -112,6 +112,52 @@ public final class ComputerPlayer extends Player
 		}
 	}
 	
+	/**
+	 * Recursively search for a valid ship placement
+	 * @param ship the ship being placed
+	 * @param positions possible starting positions
+	 * @param index the current position being checked
+	 * @return true if the ship was successfully placed
+	 */
+	private boolean findPlacement(Ship ship, ArrayList<Coordinate> positions, int index)
+	{
+		// Base case: all possible positions were checked
+		if ( index >= positions.size())
+		{
+			return false;
+		}
+		
+		Coordinate position  = positions.get(index);
+		
+		boolean vertical = random.nextBoolean();
+		
+		// Try the first orientation
+		try
+		{
+			getBoard().placeShip(ship, position, vertical);
+			return true;
+		}
+		catch (InvalidPlacementException problem)
+		{
+			// Try the opposite orientation below
+		}
+		
+		// Try the opposite orientation
+		try
+		{
+			getBoard().placeShip(ship, position, !vertical);
+			return true;
+		}
+		catch (InvalidPlacementException problem)
+		{
+			// Continue to the next position
+		}
+		
+		// Recursive case: check the next position
+		return findPlacement(ship, positions, index + 1);
+		
+	}
+	
 	@Override
 	public Coordinate chooseAttack(Board opponentBoard)
 	{
